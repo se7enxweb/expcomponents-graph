@@ -2,7 +2,7 @@
 
 A component for creating pie charts, line graphs and other kinds of diagrams.
 
-This is the Exponential fork of [zetacomponents/Graph](https://github.com/zetacomponents/Graph),
+This is the Exponential Components fork of [zetacomponents/Graph](https://github.com/zetacomponents/Graph),
 maintained by 7x (se7en.x) and the Exponential Foundation for Exponential and anyone else
 who uses the Zeta Components Graph component on current PHP versions. All credit for the
 component goes to the Zeta Components authors listed in `composer.json` and `CREDITS`;
