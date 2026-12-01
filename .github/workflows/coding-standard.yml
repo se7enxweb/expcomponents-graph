@@ -11,6 +11,12 @@ on:
 
 # The jobs of zetacomponents/.github/.github/workflows/coding-standard.yml, inlined so the fork can
 # add the step that takes unreleased sibling forks from GitHub.
+# One group per branch, pull request or tag: a newer push cancels the run it supersedes. A release tag and a
+# scheduled run are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' && !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
   coding-standards:
     name: "Coding Standards"
