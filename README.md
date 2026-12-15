@@ -58,6 +58,12 @@ The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6.
   effect since and is deprecated in 8.5).
 - `ezcGraphVerboseDriver::drawTextBox()` declares its optional rotation as
   `?ezcGraphRotation` (implicitly nullable types are deprecated since 8.4).
+- Since 1.7.5 the SVG driver no longer calls `utf8_decode()` (deprecated since
+  PHP 8.2) to estimate text widths. It converts UTF-8 to ISO-8859-1 with iconv
+  if available, else with `mb_convert_encoding()`, else in plain PHP; characters
+  outside ISO-8859-1 become `?` as before. Each of the three ways has its own
+  tests, so they run whichever extensions are loaded. The escaping for non UTF-8
+  encodings no longer calls `create_function()`, which PHP 8.0 removed.
 
 ### PHP 8.5 and 8.6 changes relevant to this package
 
@@ -72,8 +78,6 @@ The suite runs on every push for PHP 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6.
   a tolerance. Different GD, FreeType, Cairo or font versions can render a few
   pixels differently; such a failure is a platform difference, not a PHP 8.6
   problem. 12 tests skip when a driver extension (Cairo, Ming) is missing.
-- The SVG driver falls back to `utf8_decode()` (deprecated since PHP 8.2) only
-  when the iconv extension is missing.
 - Drivers the suite skips on your platform are less proven there.
 
 ### Finding a problem yourself
