@@ -1,3 +1,17 @@
+1.7.5 - Tuesday 15 December 2026
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Fixed: The SVG driver no longer calls utf8_decode() (deprecated since PHP
+  8.2) to estimate text widths. It converts UTF-8 to ISO-8859-1 with iconv if
+  available, else with mb_convert_encoding(), else in plain PHP; characters
+  outside ISO-8859-1 and invalid UTF-8 become '?' as before. A label with such
+  characters is no longer estimated as zero characters wide when iconv cannot
+  convert it.
+- Fixed: The SVG driver's escaping for non UTF-8 encodings no longer calls
+  create_function(), which PHP 8.0 removed.
+- Added: Tests for each way of the conversion (iconv, mbstring, plain PHP).
+
+
 1.7.4 - Tuesday 15 December 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
