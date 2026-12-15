@@ -1,3 +1,15 @@
+1.7.4 - Tuesday 15 December 2026
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- Updated: Tested on PHP 8.6; the workflow tests PHP 7.4 to 8.6.
+- Fixed: No deprecation notices on PHP 8.5 and 8.6: ezcGraphRotation's
+  constructor no longer returns a value, renderers no longer use null as an
+  array offset for element references, the GD driver calls imagedestroy()
+  only before PHP 8.0 and ezcGraphVerboseDriver::drawTextBox() declares its
+  rotation parameter nullable.
+- Added: README.md describes the PHP 8.6 compatibility.
+
+
 1.7.3 - Friday 6 November 2026
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
