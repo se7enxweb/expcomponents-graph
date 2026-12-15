@@ -79,7 +79,8 @@ class ezcGraphRotation extends ezcGraphTransformation
                 array( 0, 0, 1 ),
             );
 
-            return parent::__construct( $rotationMatrixArray );
+            parent::__construct( $rotationMatrixArray );
+            return;
         }
 
         parent::__construct();

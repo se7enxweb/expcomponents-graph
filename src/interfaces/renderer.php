@@ -91,7 +91,10 @@ abstract class ezcGraphRenderer
      */
     protected function addElementReference( ezcGraphContext $context, $reference )
     {
-        $this->elements['data'][$context->dataset][$context->datapoint][] = $reference;
+        // A null offset is deprecated since PHP 8.5; it always meant the key ''.
+        $dataset   = $context->dataset === null ? '' : $context->dataset;
+        $datapoint = $context->datapoint === null ? '' : $context->datapoint;
+        $this->elements['data'][$dataset][$datapoint][] = $reference;
     }
 
     /**

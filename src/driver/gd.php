@@ -1214,7 +1214,10 @@ class ezcGraphGdDriver extends ezcGraphDriver
         );
 
         $this->image = $destination;
-        imagedestroy( $image );
+        if ( PHP_VERSION_ID < 80000 ) // a no-op since PHP 8.0, deprecated in 8.5
+        {
+            imagedestroy( $image );
+        }
 
         // Draw all texts
         // Reset supersampling during text rendering
