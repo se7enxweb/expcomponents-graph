@@ -601,14 +601,7 @@ class ezcGraphSvgDriver extends ezcGraphDriver
             case '':
             case 'utf-8':
             case 'utf-16':
-                if ( ezcBaseFeatures::hasFunction( 'iconv' ) )
-                {
-                    $string = iconv( 'UTF-8', 'ISO-8859-1', $string );
-                }
-                else
-                {
-                    $string = utf8_decode( $string );
-                }
+                $string = self::convertUtf8ToLatin1( $string );
             break;
         }
 
@@ -620,6 +613,114 @@ class ezcGraphSvgDriver extends ezcGraphDriver
         {
             return $size * strlen( $string ) * $this->options->assumedTextCharacterWidth;
         }
+    }
+
+    /**
+     * Converts a UTF-8 string to ISO-8859-1, one byte per character
+     *
+     * Uses iconv if it is available, else mb_convert_encoding(), else a
+     * conversion in PHP. Characters ISO-8859-1 cannot represent, and invalid
+     * UTF-8 sequences, become '?', as utf8_decode() did, so that the result
+     * has one byte for each character of the input.
+     *
+     * $method forces one of the ways ('iconv', 'mbstring' or 'php'), for
+     * tests; by default the first available is used.
+     *
+     * @param string $string
+     * @param string $method
+     * @return string
+     */
+    protected static function convertUtf8ToLatin1( $string, $method = null )
+    {
+        $string = (string) $string;
+
+        if ( ( $method === null || $method === 'iconv' ) &&
+             ezcBaseFeatures::hasFunction( 'iconv' ) &&
+             preg_match( '//u', $string ) )
+        {
+            // iconv fails on characters outside ISO-8859-1; the other ways
+            // replace those, so only a complete conversion is used.
+            $converted = @iconv( 'UTF-8', 'ISO-8859-1', $string );
+            if ( $converted !== false )
+            {
+                return $converted;
+            }
+        }
+
+        if ( ( $method === null || $method === 'mbstring' ) &&
+             ezcBaseFeatures::hasFunction( 'mb_convert_encoding' ) &&
+             preg_match( '//u', $string ) )
+        {
+            return mb_convert_encoding( $string, 'ISO-8859-1', 'UTF-8' );
+        }
+
+        $result = '';
+        $length = strlen( $string );
+        for ( $i = 0; $i < $length; )
+        {
+            $byte = ord( $string[$i] );
+            if ( $byte < 0x80 )
+            {
+                $result .= $string[$i];
+                ++$i;
+                continue;
+            }
+
+            if ( $byte >= 0xC2 && $byte <= 0xDF )
+            {
+                $bytes = 2;
+                $codePoint = $byte & 0x1F;
+            }
+            else if ( $byte >= 0xE0 && $byte <= 0xEF )
+            {
+                $bytes = 3;
+                $codePoint = $byte & 0x0F;
+            }
+            else if ( $byte >= 0xF0 && $byte <= 0xF4 )
+            {
+                $bytes = 4;
+                $codePoint = $byte & 0x07;
+            }
+            else
+            {
+                // Continuation byte without a lead byte, or invalid lead byte
+                $result .= '?';
+                ++$i;
+                continue;
+            }
+
+            $valid = ( $i + $bytes <= $length );
+            for ( $j = 1; $valid && $j < $bytes; ++$j )
+            {
+                $next = ord( $string[$i + $j] );
+                if ( ( $next & 0xC0 ) !== 0x80 )
+                {
+                    $valid = false;
+                    break;
+                }
+                $codePoint = ( $codePoint << 6 ) | ( $next & 0x3F );
+            }
+
+            // Reject overlong forms, surrogates and code points above U+10FFFF
+            if ( $valid &&
+                 ( ( $bytes === 3 && $codePoint < 0x800 ) ||
+                   ( $bytes === 4 && ( $codePoint < 0x10000 || $codePoint > 0x10FFFF ) ) ||
+                   ( $codePoint >= 0xD800 && $codePoint <= 0xDFFF ) ) )
+            {
+                $valid = false;
+            }
+
+            if ( !$valid )
+            {
+                $result .= '?';
+                ++$i;
+                continue;
+            }
+
+            $result .= ( $codePoint <= 0xFF ) ? chr( $codePoint ) : '?';
+            $i += $bytes;
+        }
+        return $result;
     }
 
     /**
@@ -645,10 +746,10 @@ class ezcGraphSvgDriver extends ezcGraphDriver
                 // Manual escaping of non ANSII characters, because ext/DOM fails here
                 return preg_replace_callback(
                     '/[\\x80-\\xFF]/',
-                    create_function(
-                        '$char',
-                        'return sprintf( \'&#x%02x;\', ord( $char[0] ) );'
-                    ),
+                    function ( $char )
+                    {
+                        return sprintf( '&#x%02x;', ord( $char[0] ) );
+                    },
                     $string
                 );
         }
